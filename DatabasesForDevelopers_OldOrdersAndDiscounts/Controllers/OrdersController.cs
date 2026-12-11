@@ -47,20 +47,8 @@ public class OrdersController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Order>> CreateOrder(CreateOrderRequest request)
     {
-        var order = new Order
-        {
-            CustomerName = request.CustomerName,
-        };
 
-        _context.Orders.Add(order);
-
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction(
-            nameof(GetOrder),
-            new { id = order.Id },
-            order
-        );
+        return StatusCode(501, "Checkout is not implemented yet.");
     }
 
     // PUT: api/orders/1

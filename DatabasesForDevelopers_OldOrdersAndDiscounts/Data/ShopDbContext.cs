@@ -7,13 +7,18 @@ public class ShopDbContext(
     DbContextOptions<ShopDbContext> options
 ) : DbContext(options)
 {
+    public DbSet<Customer> Customers => Set<Customer>();
+
     public DbSet<Product> Products => Set<Product>();
 
     public DbSet<Discount> Discounts => Set<Discount>();
 
     public DbSet<Order> Orders => Set<Order>();
-    
-    public DbSet<ProductPricing> ProductPricing => Set<ProductPricing>();
+
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+    public DbSet<ProductPricing> ProductPricing
+        => Set<ProductPricing>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -75,6 +80,12 @@ public class ShopDbContext(
                     "\"EndsAt\" > \"StartsAt\""
                 );
             });
+
+            entity.Property(d => d.RequiresStudent)
+                .HasDefaultValue(false);
+
+            entity.Property(d => d.WeekendOnly)
+                .HasDefaultValue(false);
         });
 
         modelBuilder.Entity<Order>(entity =>
@@ -85,11 +96,126 @@ public class ShopDbContext(
                 .IsRequired()
                 .HasMaxLength(200);
 
+            entity.Property(o => o.TotalPrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(o => o.CreatedAt)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(o => o.Customer)
+                .WithMany(c => c.Orders)
+                .HasForeignKey(o => o.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(o => o.CustomerId);
+
+            entity.HasIndex(o => o.CreatedAt);
+
+            entity.ToTable("Orders", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Order_TotalPrice",
+                    "\"TotalPrice\" >= 0"
+                );
+            });
         });
+
+        modelBuilder.Entity<OrderItem>(entity =>
+        {
+            entity.HasKey(i => i.Id);
+
+            entity.Property(i => i.ProductName)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            entity.Property(i => i.BaseUnitPrice)
+                .HasPrecision(12, 2);
+
+            entity.Property(i => i.FinalUnitPrice)
+                .HasPrecision(12, 2);
+
+            entity.Property(i => i.DiscountPercentage)
+                .HasPrecision(5, 2);
+
+            entity.HasOne(i => i.Order)
+                .WithMany(o => o.Items)
+                .HasForeignKey(i => i.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(i => i.Product)
+                .WithMany()
+                .HasForeignKey(i => i.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.ToTable("OrderItems", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_OrderItem_Quantity",
+                    "\"Quantity\" > 0"
+                );
+
+                table.HasCheckConstraint(
+                    "CK_OrderItem_BasePrice",
+                    "\"BaseUnitPrice\" >= 0"
+                );
+
+                table.HasCheckConstraint(
+                    "CK_OrderItem_FinalPrice",
+                    "\"FinalUnitPrice\" >= 0"
+                );
+
+                table.HasCheckConstraint(
+                    "CK_OrderItem_Discount",
+                    "\"DiscountPercentage\" >= 0 AND " +
+                    "\"DiscountPercentage\" <= 100"
+                );
+
+                table.HasCheckConstraint(
+                    "CK_OrderItem_PricingVersion",
+                    "\"PricingVersion\" > 0"
+                );
+
+                table.HasCheckConstraint(
+                    "CK_OrderItem_PriceCalculation",
+                    """
+            "FinalUnitPrice" = ROUND(
+                "BaseUnitPrice" *
+                (1 - "DiscountPercentage" / 100),
+                2
+            )
+            """
+                );
+            });
+        });
+
         modelBuilder.Entity<ProductPricing>(entity =>
         {
             entity.HasNoKey();
             entity.ToView("ProductPricing");
+        });
+
+        modelBuilder.Entity<Customer>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.Name)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            entity.Property(c => c.IsStudent)
+                .HasDefaultValue(false);
+        });
+
+        modelBuilder.Entity<Customer>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.Name)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            entity.Property(c => c.IsStudent)
+                .HasDefaultValue(false);
         });
     }
 
@@ -121,5 +247,22 @@ public class ShopDbContext(
         ) AS "Value"
         """)
         .SingleAsync();
+    }
+
+    public Task<ProductPricing?> GetCustomerPricingAsync(
+    int productId,
+    int customerId)
+    {
+        return (
+            from customer in Customers
+            from pricing in ProductPricing
+
+            where customer.Id == customerId
+                && pricing.ProductId == productId
+                && pricing.ForStudent == customer.IsStudent
+
+            select pricing
+
+        ).SingleOrDefaultAsync();
     }
 }
