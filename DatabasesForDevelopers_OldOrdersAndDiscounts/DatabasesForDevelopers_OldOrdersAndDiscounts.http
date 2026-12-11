@@ -1,0 +1,6 @@
+@DatabasesForDevelopers_OldOrdersAndDiscounts_HostAddress = http://localhost:5108
+
+GET {{DatabasesForDevelopers_OldOrdersAndDiscounts_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
