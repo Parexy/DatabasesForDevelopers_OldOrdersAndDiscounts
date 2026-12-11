@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using DatabasesForDevelopers_OldOrdersAndDiscounts.Data;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,13 @@ builder.Services.AddDbContext<ShopDbContext>(options =>
 {
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("Postgres")
+    );
+});
+
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+{
+    return ConnectionMultiplexer.Connect(
+        builder.Configuration.GetConnectionString("Redis")!
     );
 });
 
