@@ -233,20 +233,24 @@ public class ShopDbContext(
     }
 
     public Task<int> CreateDiscountAsync(
-    int productId,
-    decimal percentage,
-    DateTime startsAt,
-    DateTime endsAt)
+        int productId,
+        decimal percentage,
+        DateTime startsAt,
+        DateTime endsAt,
+        bool requiresStudent = false,
+        bool weekendOnly = false)
     {
         return Database.SqlQuery<int>($"""
         SELECT create_discount(
             {productId},
             {percentage},
             {startsAt},
-            {endsAt}
+            {endsAt},
+            {requiresStudent},
+            {weekendOnly}
         ) AS "Value"
         """)
-        .SingleAsync();
+            .SingleAsync();
     }
 
     public Task<ProductPricing?> GetCustomerPricingAsync(
@@ -264,5 +268,15 @@ public class ShopDbContext(
             select pricing
 
         ).SingleOrDefaultAsync();
+    }
+
+    public Task<ProductPricing?> GetProductPricingAsync(
+    int productId,
+    bool forStudent = false)
+    {
+        return ProductPricing
+            .SingleOrDefaultAsync(p =>
+                p.ProductId == productId &&
+                p.ForStudent == forStudent);
     }
 }
