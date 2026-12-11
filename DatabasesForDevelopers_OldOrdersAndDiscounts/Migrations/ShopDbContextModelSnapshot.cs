@@ -93,6 +93,41 @@ namespace DatabasesForDevelopers_OldOrdersAndDiscounts.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.ProductPricing", b =>
+                {
+                    b.Property<decimal>("BasePrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CalculatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DiscountPercentage")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("EffectivePrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("NextPricingChange")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PricingVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ValidUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("ProductPricing", (string)null);
+                });
+
             modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Discount", b =>
                 {
                     b.HasOne("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Product", "Product")

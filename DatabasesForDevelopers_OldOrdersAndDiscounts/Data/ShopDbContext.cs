@@ -11,6 +11,8 @@ public class ShopDbContext(
 
     public DbSet<Discount> Discounts => Set<Discount>();
 
+    public DbSet<ProductPricing> ProductPricing => Set<ProductPricing>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>(entity =>
@@ -72,5 +74,41 @@ public class ShopDbContext(
                 );
             });
         });
+
+        modelBuilder.Entity<ProductPricing>(entity =>
+        {
+            entity.HasNoKey();
+            entity.ToView("ProductPricing");
+        });
+    }
+
+    public Task<int?> UpdateProductPriceAsync(
+    int productId,
+    decimal newPrice)
+    {
+        return Database.SqlQuery<int?>($"""
+        SELECT update_product_price(
+            {productId},
+            {newPrice}
+        ) AS "Value"
+        """)
+        .SingleAsync();
+    }
+
+    public Task<int> CreateDiscountAsync(
+    int productId,
+    decimal percentage,
+    DateTime startsAt,
+    DateTime endsAt)
+    {
+        return Database.SqlQuery<int>($"""
+        SELECT create_discount(
+            {productId},
+            {percentage},
+            {startsAt},
+            {endsAt}
+        ) AS "Value"
+        """)
+        .SingleAsync();
     }
 }
