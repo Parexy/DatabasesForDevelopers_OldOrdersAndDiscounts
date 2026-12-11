@@ -1,4 +1,3 @@
-
 using DatabasesForDevelopers_OldOrdersAndDiscounts.Data;
 using DatabasesForDevelopers_OldOrdersAndDiscounts.DTOs;
 using DatabasesForDevelopers_OldOrdersAndDiscounts.Models;
@@ -49,7 +48,7 @@ public class OrdersController : ControllerBase
     {
         var order = new Order
         {
-            CustomerName = request.CustomerName,
+            CustomerName = request.CustomerName
         };
 
         _context.Orders.Add(order);
