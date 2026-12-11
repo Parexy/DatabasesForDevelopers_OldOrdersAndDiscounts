@@ -1,3 +1,4 @@
+
 using DatabasesForDevelopers_OldOrdersAndDiscounts.Data;
 using DatabasesForDevelopers_OldOrdersAndDiscounts.DTOs;
 using DatabasesForDevelopers_OldOrdersAndDiscounts.Models;
@@ -46,10 +47,9 @@ public class OrdersController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Order>> CreateOrder(CreateOrderRequest request)
     {
-
         var order = new Order
         {
-            CustomerName = request.CustomerName
+            CustomerName = request.CustomerName,
         };
 
         _context.Orders.Add(order);
@@ -61,5 +61,39 @@ public class OrdersController : ControllerBase
             new { id = order.Id },
             order
         );
+    }
+
+    // PUT: api/orders/1
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateOrder(int id, UpdateOrderRequest request)
+    {
+        var order = await _context.Orders
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null)
+            return NotFound();
+
+        order.CustomerName = request.CustomerName;
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    // DELETE: api/orders/1
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteOrder(int id)
+    {
+        var order = await _context.Orders
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null)
+            return NotFound();
+
+        _context.Orders.Remove(order);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
     }
 }

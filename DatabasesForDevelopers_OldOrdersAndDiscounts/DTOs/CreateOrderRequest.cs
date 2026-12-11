@@ -2,5 +2,5 @@ namespace DatabasesForDevelopers_OldOrdersAndDiscounts.DTOs;
 
 public class CreateOrderRequest
 {
-    public int CustomerName { get; set; }
+    public string CustomerName { get; set; } = "";
 }
