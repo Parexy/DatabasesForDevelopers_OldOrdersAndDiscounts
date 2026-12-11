@@ -22,6 +22,29 @@ namespace DatabasesForDevelopers_OldOrdersAndDiscounts.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Customer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsStudent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Customers");
+                });
+
             modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Discount", b =>
                 {
                     b.Property<int>("Id")
@@ -45,8 +68,18 @@ namespace DatabasesForDevelopers_OldOrdersAndDiscounts.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("RequiresStudent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<DateTime>("StartsAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("WeekendOnly")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.HasKey("Id");
 
@@ -57,6 +90,105 @@ namespace DatabasesForDevelopers_OldOrdersAndDiscounts.Migrations
                             t.HasCheckConstraint("CK_Discount_Percentage", "\"Percentage\" > 0 AND \"Percentage\" <= 100");
 
                             t.HasCheckConstraint("CK_Discount_Period", "\"EndsAt\" > \"StartsAt\"");
+                        });
+                });
+
+            modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<bool>("WasStudent")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("CustomerId");
+
+                    b.ToTable("Orders", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Order_TotalPrice", "\"TotalPrice\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("BaseUnitPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("DiscountPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<decimal>("FinalUnitPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PricingVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("OrderItems", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_OrderItem_BasePrice", "\"BaseUnitPrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_OrderItem_Discount", "\"DiscountPercentage\" >= 0 AND \"DiscountPercentage\" <= 100");
+
+                            t.HasCheckConstraint("CK_OrderItem_FinalPrice", "\"FinalUnitPrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_OrderItem_PriceCalculation", "\"FinalUnitPrice\" = ROUND(\r\n    \"BaseUnitPrice\" *\r\n    (1 - \"DiscountPercentage\" / 100),\r\n    2\r\n)");
+
+                            t.HasCheckConstraint("CK_OrderItem_PricingVersion", "\"PricingVersion\" > 0");
+
+                            t.HasCheckConstraint("CK_OrderItem_Quantity", "\"Quantity\" > 0");
                         });
                 });
 
@@ -107,6 +239,9 @@ namespace DatabasesForDevelopers_OldOrdersAndDiscounts.Migrations
                     b.Property<decimal>("EffectivePrice")
                         .HasColumnType("numeric");
 
+                    b.Property<bool>("ForStudent")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -137,6 +272,46 @@ namespace DatabasesForDevelopers_OldOrdersAndDiscounts.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Order", b =>
+                {
+                    b.HasOne("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Customer", "Customer")
+                        .WithMany("Orders")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.OrderItem", b =>
+                {
+                    b.HasOne("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Order", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Customer", b =>
+                {
+                    b.Navigation("Orders");
+                });
+
+            modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Order", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("DatabasesForDevelopers_OldOrdersAndDiscounts.Models.Product", b =>

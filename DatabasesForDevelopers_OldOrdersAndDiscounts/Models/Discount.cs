@@ -14,5 +14,9 @@ public class Discount
 
     public bool IsActive { get; set; } = true;
 
+    public bool RequiresStudent { get; set; }
+
+    public bool WeekendOnly { get; set; }
+
     public Product Product { get; set; } = null!;
 }

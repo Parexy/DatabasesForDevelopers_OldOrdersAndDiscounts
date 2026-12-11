@@ -19,4 +19,6 @@ public class ProductPricing
     public DateTime? NextPricingChange { get; set; }
 
     public DateTime ValidUntil { get; set; }
+
+    public bool ForStudent { get; set; }
 }
