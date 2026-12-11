@@ -11,6 +11,8 @@ public class ShopDbContext(
 
     public DbSet<Discount> Discounts => Set<Discount>();
 
+    public DbSet<Order> Orders => Set<Order>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>(entity =>
@@ -71,6 +73,16 @@ public class ShopDbContext(
                     "\"EndsAt\" > \"StartsAt\""
                 );
             });
+        });
+
+        modelBuilder.Entity<Order>(entity =>
+        {
+            entity.HasKey(o => o.Id);
+
+            entity.Property(o => o.CustomerName)
+                .IsRequired()
+                .HasMaxLength(200);
+
         });
     }
 }

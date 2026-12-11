@@ -4,7 +4,6 @@ using DatabasesForDevelopers_OldOrdersAndDiscounts.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<ShopDbContext>(options =>
 {
@@ -13,15 +12,16 @@ builder.Services.AddDbContext<ShopDbContext>(options =>
     );
 });
 
-var app = builder.Build();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+var app = builder.Build();
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
+
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.MapControllers();
 
