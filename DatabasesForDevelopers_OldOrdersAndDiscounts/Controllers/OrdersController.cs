@@ -52,54 +52,43 @@ public class OrdersController : ControllerBase
 
     // POST: api/Orders
     [HttpPost]
-    public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest request)
+    public async Task<IActionResult> CreateOrder(
+    [FromBody] CreateOrderRequest request)
     {
-        var customer = await _context.Customers
-            .FirstOrDefaultAsync(c => c.Id == request.CustomerId);
+        var customerExists = await _context.Customers
+            .AnyAsync(c => c.Id == request.CustomerId);
 
-        if (customer == null)
+        if (!customerExists)
             return NotFound("Customer not found.");
 
-        var cart = await _cartService.GetCartAsync(customer.Id);
+        var cart = await _cartService.GetCartAsync(
+            request.CustomerId);
 
         if (cart.Count == 0)
             return BadRequest("Shopping cart is empty.");
 
-        var cartItems = await _cartService.GetCartDetailsAsync(customer.Id);
-
-        if (cartItems.Count != cart.Count)
-            return BadRequest("One or more products could not be priced.");
-
-        var order = new Order
-        {
-            CustomerId = customer.Id,
-            CustomerName = customer.Name,
-            WasStudent = customer.IsStudent,
-            CreatedAt = DateTime.UtcNow,
-            Items = cartItems.Select(item => new OrderItem
+        var items = cart.Select(item =>
+            new CreateOrderItemRequest
             {
-                ProductId = item.ProductId,
-                ProductName = item.ProductName,
-                Quantity = item.Quantity,
-                BaseUnitPrice = item.BaseUnitPrice,
-                DiscountPercentage = item.DiscountPercentage,
-                FinalUnitPrice = item.FinalUnitPrice,
-                PricingVersion = item.PricingVersion
-            }).ToList()
-        };
+                ProductId = item.Key,
+                Quantity = item.Value
+            }).ToList();
 
-        order.TotalPrice = order.Items.Sum(
-            item => item.FinalUnitPrice * item.Quantity
-        );
+        var orderId = await _context.CreateOrderAsync(
+            request.CustomerId,
+            items);
 
-        _context.Orders.Add(order);
-        await _context.SaveChangesAsync();
+        var order = await _context.GetOrderAsync(orderId);
 
-        await _cartService.ClearCartAsync(customer.Id);
+        if (order == null)
+            return Problem("Created order could not be retrieved.");
+
+        await _cartService.ClearCartAsync(
+            request.CustomerId);
 
         return CreatedAtAction(
             nameof(GetOrder),
-            new { id = order.Id },
+            new { id = orderId },
             MapOrder(order)
         );
     }
