@@ -292,7 +292,7 @@
                         <small>Product #@product.ProductId</small>
 
                         <div class="product-price">
-                            @product.BasePrice.ToString("C")
+                            @("$" + product.BasePrice)
                         </div>
 
                         <div class="product-actions">
@@ -385,10 +385,10 @@
         let isCheckingOut = false;
 
         function money(value) {
-            return new Intl.NumberFormat("da-DK", {
-                style: "currency",
-                currency: "DKK"
-            }).format(value);
+            return "$" + Number(value).toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
         }
 
         function showMessage(message, isError = false) {
