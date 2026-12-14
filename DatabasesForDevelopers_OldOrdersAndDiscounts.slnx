@@ -2,5 +2,6 @@
   <Folder Name="/Solution Items/">
     <File Path="docker-compose.yml" />
   </Folder>
+  <Project Path="DatabasesForDevelopers.Tests/DatabasesForDevelopers.Tests.csproj" />
   <Project Path="DatabasesForDevelopers_OldOrdersAndDiscounts/DatabasesForDevelopers_OldOrdersAndDiscounts.csproj" />
 </Solution>

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using DatabasesForDevelopers_OldOrdersAndDiscounts.Models;
+using DatabasesForDevelopers_OldOrdersAndDiscounts.DTOs;
 
 namespace DatabasesForDevelopers_OldOrdersAndDiscounts.Data;
 
@@ -278,5 +279,74 @@ public class ShopDbContext(
             .SingleOrDefaultAsync(p =>
                 p.ProductId == productId &&
                 p.ForStudent == forStudent);
+    }
+
+    public Task<int?> UpdateDiscountAsync(
+    int productId,
+    int discountId,
+    decimal percentage,
+    DateTime startsAt,
+    DateTime endsAt,
+    bool requiresStudent,
+    bool weekendOnly,
+    bool isActive)
+    {
+        return Database.SqlQuery<int?>($"""
+        SELECT update_discount(
+            {productId},
+            {discountId},
+            {percentage},
+            {startsAt},
+            {endsAt},
+            {requiresStudent},
+            {weekendOnly},
+            {isActive}
+        ) AS "Value"
+        """)
+            .SingleAsync();
+    }
+
+    public Task<int?> DeleteDiscountAsync(
+    int productId,
+    int discountId)
+    {
+        return Database.SqlQuery<int?>($"""
+        SELECT delete_discount(
+            {productId},
+            {discountId}
+        ) AS "Value"
+        """)
+            .SingleAsync();
+    }
+    public Task<int> CreateOrderAsync(
+    int customerId,
+    IEnumerable<CreateOrderItemRequest> items)
+    {
+        var orderItems = items.ToArray();
+
+        var productIds = orderItems
+            .Select(i => i.ProductId)
+            .ToArray();
+
+        var quantities = orderItems
+            .Select(i => i.Quantity)
+            .ToArray();
+
+        return Database.SqlQuery<int>($"""
+        SELECT create_order(
+            {customerId},
+            {productIds},
+            {quantities}
+        ) AS "Value"
+        """)
+            .SingleAsync();
+    }
+
+    public Task<Order?> GetOrderAsync(int orderId)
+    {
+        return Orders
+            .AsNoTracking()
+            .Include(o => o.Items)
+            .SingleOrDefaultAsync(o => o.Id == orderId);
     }
 }
