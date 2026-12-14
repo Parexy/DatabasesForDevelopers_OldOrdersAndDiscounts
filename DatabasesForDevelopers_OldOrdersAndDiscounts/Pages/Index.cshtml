@@ -1,0 +1,605 @@
+
+@page "/"
+@model DatabasesForDevelopers_OldOrdersAndDiscounts.Pages.IndexModel
+@using System.Text.Json
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shopping Cart</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6f4;
+            color: #19352b;
+            font: 16px/1.5 "Segoe UI", sans-serif;
+        }
+
+        main {
+            max-width: 1280px;
+            margin: 4vh auto;
+            padding: 0 18px;
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 46px);
+            letter-spacing: -.05em;
+            margin-bottom: 4px;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin: 0 0 12px;
+        }
+
+        h3 {
+            font-size: 17px;
+            margin: 0 0 8px;
+        }
+
+        section {
+            border: 1px solid #d5dfd9;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+
+        .muted,
+        small {
+            color: #52675e;
+        }
+
+        .muted {
+            margin-top: 0;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button,
+        input[type="number"] {
+            padding: 8px 12px;
+            border: 1px solid #93afa1;
+            border-radius: 6px;
+            background: white;
+            color: #19352b;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            background: #edf4ef;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: #176449;
+            border-color: #176449;
+            color: white;
+        }
+
+        button.primary:hover:not(:disabled) {
+            background: #10513a;
+        }
+
+        button.danger {
+            color: #a12727;
+            border-color: #d6a5a5;
+        }
+
+        button.danger:hover:not(:disabled) {
+            background: #fff0f0;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .product {
+            border: 1px solid #d5dfd9;
+            border-radius: 10px;
+            padding: 16px;
+            background: #fff;
+        }
+
+        .product h3 {
+            margin-bottom: 4px;
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #176449;
+            margin: 12px 0;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        input[type="number"] {
+            width: 75px;
+            min-width: 0;
+        }
+
+        .scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #dce5df;
+            vertical-align: middle;
+        }
+
+        th {
+            white-space: nowrap;
+            color: #52675e;
+            font-weight: 600;
+        }
+
+        td.numeric,
+        th.numeric {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        strong {
+            color: #176449;
+        }
+
+        .cart-summary {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+
+        .summary {
+            width: 100%;
+            max-width: 350px;
+            background: #f3f6f4;
+            border: 1px solid #d5dfd9;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 5px 0;
+        }
+
+        .summary-total {
+            border-top: 1px solid #d5dfd9;
+            margin-top: 8px;
+            padding-top: 12px;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .summary-total strong {
+            font-size: 21px;
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #e2f4e8;
+            color: #176449;
+        }
+
+        .error {
+            color: #a12727;
+        }
+
+        .empty {
+            color: #52675e;
+            padding: 18px 0;
+        }
+
+        output {
+            display: block;
+            margin-top: 10px;
+        }
+
+        .page-description {
+            margin-top: 0;
+            color: #52675e;
+        }
+
+        @@media (max-width: 600px) {
+            section {
+                padding: 15px;
+            }
+
+            .cart-summary {
+                justify-content: stretch;
+            }
+
+            .summary {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <h1>Shopping Cart</h1>
+    <p class="page-description">
+        Browse products, see applicable discounts and manage your shopping cart.
+    </p>
+
+    <section>
+        <h2>Products</h2>
+        <p class="muted">
+            Add products to your cart to see their current prices and discounts.
+        </p>
+
+        <div class="product-grid" id="products">
+            @foreach (var product in Model.Products)
+            {
+                <article class="product">
+                    <h3>@product.Name</h3>
+                    <small>Product #@product.ProductId</small>
+
+                    <div class="product-price">
+                        @product.BasePrice.ToString("C")
+                    </div>
+
+                    <div class="product-actions">
+                        <input
+                            type="number"
+                            min="1"
+                            max="99"
+                            value="1"
+                            aria-label="Quantity for @product.Name"
+                            id="quantity-@product.ProductId">
+
+                        <button
+                            class="primary"
+                            type="button"
+                            onclick="addToCart(@product.ProductId)">
+                            Add to cart
+                        </button>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <output id="message" aria-live="polite"></output>
+    </section>
+
+    <section>
+        <h2>Your cart</h2>
+        <p class="muted">
+            Prices are calculated using the customer's applicable pricing rules.
+        </p>
+
+        <div class="scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th class="numeric">Base price</th>
+                    <th class="numeric">Discount</th>
+                    <th class="numeric">Final price</th>
+                    <th class="numeric">Quantity</th>
+                    <th class="numeric">Total</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody id="cartItems">
+                    <tr>
+                        <td colspan="7" class="empty">
+                            Loading cart...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="cart-summary">
+            <div class="summary">
+                <div class="summary-row">
+                    <span>Original total</span>
+                    <span id="originalTotal">0.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>You save</span>
+                    <strong id="savings">0.00</strong>
+                </div>
+
+                <div class="summary-row summary-total">
+                    <span>Cart total</span>
+                    <strong id="cartTotal">0.00</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="cart-actions">
+            <button type="button" class="danger" onclick="clearCart()">
+                Clear cart
+            </button>
+            <button type="button" class="primary" onclick="loadCart()">
+                Refresh cart
+            </button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Pricing information</h2>
+        <p class="muted">
+            The displayed prices are calculated by the backend. Discounts can
+            depend on customer type and active discount rules.
+        </p>
+        <span class="status">Redis shopping cart</span>
+        <span class="status">PostgreSQL pricing</span>
+    </section>
+</main>
+
+<script>
+    const customerId = 1;
+
+    const cartUrl = `/api/customers/${customerId}/cart`;
+
+    const products = @Html.Raw(JsonSerializer.Serialize(Model.Products));
+
+    const byId = id => document.getElementById(id);
+
+    function money(value) {
+        return Number(value || 0).toLocaleString("en-DK", {
+            style: "currency",
+            currency: "DKK"
+        });
+    }
+
+    function showMessage(message, isError = false) {
+        const output = byId("message");
+        output.textContent = message;
+        output.className = isError ? "error" : "";
+    }
+
+    async function request(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...options.headers
+            }
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || `Request failed (${response.status})`);
+        }
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        return response.json();
+    }
+
+    async function loadCart() {
+        try {
+            const cart = await request(cartUrl);
+            renderCart(cart);
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    function renderCart(cart) {
+        const tbody = byId("cartItems");
+        tbody.innerHTML = "";
+
+        const items = cart.items || [];
+
+        if (items.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty">
+                        Your cart is empty. Add a product to get started.
+                    </td>
+                </tr>
+            `;
+
+            byId("originalTotal").textContent = money(0);
+            byId("savings").textContent = money(0);
+            byId("cartTotal").textContent = money(0);
+            return;
+        }
+
+        let originalTotal = 0;
+        let calculatedTotal = 0;
+
+        for (const item of items) {
+            const basePrice = Number(item.baseUnitPrice);
+            const finalPrice = Number(item.unitPrice);
+            const quantity = Number(item.quantity);
+            const lineTotal = Number(item.lineTotal);
+
+            originalTotal += basePrice * quantity;
+            calculatedTotal += lineTotal;
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHtml(item.productName)}</td>
+                <td class="numeric">${money(basePrice)}</td>
+                <td class="numeric">${Number(item.discountPercentage)}%</td>
+                <td class="numeric"><strong>${money(finalPrice)}</strong></td>
+                <td class="numeric">
+                    <input
+                        type="number"
+                        min="1"
+                        max="99"
+                        value="${quantity}"
+                        aria-label="Quantity for ${escapeHtml(item.productName)}"
+                        onchange="updateQuantity(${item.productId}, this.value)">
+                </td>
+                <td class="numeric">${money(lineTotal)}</td>
+                <td>
+                    <button
+                        type="button"
+                        class="danger"
+                        onclick="removeItem(${item.productId})">
+                        Remove
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        }
+
+        const total = Number(cart.total ?? calculatedTotal);
+        const savings = originalTotal - total;
+
+        byId("originalTotal").textContent = money(originalTotal);
+        byId("savings").textContent = money(savings);
+        byId("cartTotal").textContent = money(total);
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    async function addToCart(productId) {
+        const quantity = Number(byId(`quantity-${productId}`).value);
+
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+            showMessage("Please enter a quantity between 1 and 99.", true);
+            return;
+        }
+
+        try {
+            const cart = await request(`${cartUrl}/items`, {
+                method: "POST",
+                body: JSON.stringify({
+                    productId,
+                    quantity
+                })
+            });
+
+            if (cart) {
+                renderCart(cart);
+            } else {
+                await loadCart();
+            }
+
+            showMessage("Product added to cart.");
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    async function updateQuantity(productId, quantity) {
+        quantity = Number(quantity);
+
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+            showMessage("Please enter a quantity between 1 and 99.", true);
+            await loadCart();
+            return;
+        }
+
+        try {
+            await request(`${cartUrl}/items/${productId}`, {
+                method: "PUT",
+                body: JSON.stringify({ quantity })
+            });
+
+            await loadCart();
+            showMessage("Cart updated.");
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    async function removeItem(productId) {
+        try {
+            await request(`${cartUrl}/items/${productId}`, {
+                method: "DELETE"
+            });
+
+            await loadCart();
+            showMessage("Product removed from cart.");
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    async function clearCart() {
+        if (!confirm("Are you sure you want to clear your cart?")) {
+            return;
+        }
+
+        try {
+            await request(cartUrl, {
+                method: "DELETE"
+            });
+
+            await loadCart();
+            showMessage("Cart cleared.");
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    }
+
+    loadCart();
+</script>
+</body>
+</html>
