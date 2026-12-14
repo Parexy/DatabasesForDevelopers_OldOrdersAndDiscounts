@@ -110,47 +110,9 @@ public class DiscountService
         return pricingVersion;
     }
 
-    public async Task<int?> UpdateDiscountAsync(
+    public async Task<int?> UpdateProductPriceAsync(
         int productId,
-        int discountId,
-        decimal percentage,
-        DateTime startsAt,
-        DateTime endsAt,
-        bool requiresStudent,
-        bool weekendOnly,
-        bool isActive)
-    {
-        int? result = await _context.UpdateDiscountAsync(
-            productId,
-            discountId,
-            percentage,
-            startsAt,
-            endsAt,
-            requiresStudent,
-            weekendOnly,
-            isActive);
-
-        if (result != null)
-            await InvalidateProductPricingAsync(productId);
-
-        return result;
-    }
-
-    public async Task<int?> DeleteDiscountAsync(
-        int productId,
-        int discountId)
-    {
-        int? result = await _context.DeleteDiscountAsync(
-            productId,
-            discountId);
-
-        if (result != null)
-            await InvalidateProductPricingAsync(productId);
-
-        return result;
-    }
-
-    public async Task InvalidateProductPricingAsync(int productId)
+        decimal newPrice)
     {
         var version = await _context.UpdateProductPriceAsync(
             productId,
@@ -164,14 +126,14 @@ public class DiscountService
     }
 
     public async Task<int?> UpdateDiscountAsync(
-    int productId,
-    int discountId,
-    decimal percentage,
-    DateTime startsAt,
-    DateTime endsAt,
-    bool requiresStudent,
-    bool weekendOnly,
-    bool isActive)
+        int productId,
+        int discountId,
+        decimal percentage,
+        DateTime startsAt,
+        DateTime endsAt,
+        bool requiresStudent,
+        bool weekendOnly,
+        bool isActive)
     {
         var version = await _context.UpdateDiscountAsync(
             productId,
@@ -191,8 +153,8 @@ public class DiscountService
     }
 
     public async Task<int?> DeleteDiscountAsync(
-    int productId,
-    int discountId)
+        int productId,
+        int discountId)
     {
         var version = await _context.DeleteDiscountAsync(
             productId,
