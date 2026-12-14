@@ -1,4 +1,3 @@
-
 @page "/"
 @model DatabasesForDevelopers_OldOrdersAndDiscounts.Pages.IndexModel
 
@@ -8,6 +7,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,7 +55,8 @@
             margin: 16px 0;
         }
 
-        .muted, small {
+        .muted,
+        small {
             color: #52675e;
         }
 
@@ -63,11 +64,13 @@
             margin-top: 0;
         }
 
-        button, input {
+        button,
+        input {
             font: inherit;
         }
 
-        button, input[type="number"] {
+        button,
+        input[type="number"] {
             padding: 8px 12px;
             border: 1px solid #93afa1;
             border-radius: 6px;
@@ -149,7 +152,8 @@
             font-size: 14px;
         }
 
-        th, td {
+        th,
+        td {
             text-align: left;
             padding: 10px;
             border-bottom: 1px solid #dce5df;
@@ -162,7 +166,8 @@
             font-weight: 600;
         }
 
-        td.numeric, th.numeric {
+        td.numeric,
+        th.numeric {
             text-align: right;
             white-space: nowrap;
         }
@@ -264,215 +269,185 @@
 </head>
 
 <body>
-<main>
-    <h1>Shopping Cart</h1>
+    <main>
+        <h1>Shopping Cart</h1>
 
-    <p class="page-description">
-        Browse products, see applicable discounts and manage your shopping cart.
-    </p>
-
-    <section>
-        <h2>Products</h2>
-
-        <p class="muted">
-            Add products to your cart to see their current prices and discounts.
+        <p class="page-description">
+            Browse products, see applicable discounts and manage your shopping cart.
         </p>
 
-        <div class="product-grid" id="products">
-            @foreach (var product in Model.Products)
-            {
-                <article class="product">
-                    <h3>@product.Name</h3>
+        <section>
+            <h2>Products</h2>
 
-                    <small>Product #@product.ProductId</small>
+            <p class="muted">
+                Add products to your cart to see their current prices and discounts.
+            </p>
 
-                    <div class="product-price">
-                        @product.BasePrice.ToString("C")
+            <div class="product-grid" id="products">
+                @foreach (var product in Model.Products)
+                {
+                    <article class="product">
+                        <h3>@product.Name</h3>
+
+                        <small>Product #@product.ProductId</small>
+
+                        <div class="product-price">
+                            @product.BasePrice.ToString("C")
+                        </div>
+
+                        <div class="product-actions">
+                            <input type="number" min="1" max="99" value="1" aria-label="Quantity for @product.Name"
+                                   id="quantity-@product.ProductId">
+
+                            <button class="primary" type="button" onclick="addToCart(@product.ProductId)">
+                                Add to cart
+                            </button>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <output id="message" aria-live="polite"></output>
+        </section>
+
+        <section>
+            <h2>Your cart</h2>
+
+            <p class="muted">
+                Prices are calculated using the customer's applicable pricing rules.
+                Your cart updates automatically.
+            </p>
+
+            <div class="scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th class="numeric">Base price</th>
+                            <th class="numeric">Discount</th>
+                            <th class="numeric">Final price</th>
+                            <th class="numeric">Quantity</th>
+                            <th class="numeric">Total</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cartItems">
+                        <tr>
+                            <td colspan="7" class="empty">
+                                Loading cart...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary">
+                    <div class="summary-row">
+                        <span>Original total</span>
+                        <span id="originalTotal">0.00</span>
                     </div>
 
-                    <div class="product-actions">
-                        <input
-                            type="number"
-                            min="1"
-                            max="99"
-                            value="1"
-                            aria-label="Quantity for @product.Name"
-                            id="quantity-@product.ProductId">
-
-                        <button
-                            class="primary"
-                            type="button"
-                            onclick="addToCart(@product.ProductId)">
-                            Add to cart
-                        </button>
+                    <div class="summary-row">
+                        <span>You save</span>
+                        <strong id="savings">0.00</strong>
                     </div>
-                </article>
-            }
-        </div>
 
-        <output id="message" aria-live="polite"></output>
-    </section>
-
-    <section>
-        <h2>Your cart</h2>
-
-        <p class="muted">
-            Prices are calculated using the customer's applicable pricing rules.
-            Your cart updates automatically.
-        </p>
-
-        <div class="scroll">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th class="numeric">Base price</th>
-                        <th class="numeric">Discount</th>
-                        <th class="numeric">Final price</th>
-                        <th class="numeric">Quantity</th>
-                        <th class="numeric">Total</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody id="cartItems">
-                    <tr>
-                        <td colspan="7" class="empty">
-                            Loading cart...
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="cart-summary">
-            <div class="summary">
-                <div class="summary-row">
-                    <span>Original total</span>
-                    <span id="originalTotal">0.00</span>
-                </div>
-
-                <div class="summary-row">
-                    <span>You save</span>
-                    <strong id="savings">0.00</strong>
-                </div>
-
-                <div class="summary-row summary-total">
-                    <span>Cart total</span>
-                    <strong id="cartTotal">0.00</strong>
+                    <div class="summary-row summary-total">
+                        <span>Cart total</span>
+                        <strong id="cartTotal">0.00</strong>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="cart-actions">
-            <button
-                type="button"
-                class="danger"
-                onclick="clearCart()">
-                Clear cart
-            </button>
+            <div class="cart-actions">
+                <button type="button" class="danger" onclick="clearCart()">
+                    Clear cart
+                </button>
 
-            <button
-                type="button"
-                class="primary"
-                id="checkoutButton"
-                onclick="placeOrder()"
-                disabled>
-                Place order
-            </button>
-        </div>
-    </section>
+                <button type="button" class="primary" id="checkoutButton" onclick="placeOrder()" disabled>
+                    Place order
+                </button>
+            </div>
+        </section>
+    </main>
 
-    <section>
-        <h2>Pricing information</h2>
+    <script>
+        const customerId = 1;
 
-        <p class="muted">
-            The displayed prices are calculated by the backend.
-            Discounts can depend on customer type and active discount rules.
-            Orders save a snapshot of the prices paid at checkout.
-        </p>
+        const cartUrl = `/api/customers/${customerId}/cart`;
+        const ordersUrl = "/api/orders";
 
-        <span class="status">Redis shopping cart</span>
-        <span class="status">Redis pricing cache</span>
-        <span class="status">PostgreSQL orders</span>
-    </section>
-</main>
+        const byId = id => document.getElementById(id);
 
-<script>
-    const customerId = 1;
+        let isLoadingCart = false;
+        let isCheckingOut = false;
 
-    const cartUrl = `/api/customers/${customerId}/cart`;
-    const ordersUrl = "/api/orders";
+        function money(value) {
+            return new Intl.NumberFormat("da-DK", {
+                style: "currency",
+                currency: "DKK"
+            }).format(value);
+        }
 
-    const byId = id => document.getElementById(id);
+        function showMessage(message, isError = false) {
+            const output = byId("message");
 
-    let isLoadingCart = false;
-    let isCheckingOut = false;
+            output.textContent = message;
+            output.className = isError ? "error" : "success";
+        }
 
-    function money(value) {
-        return Number(value || 0).toLocaleString("en-DK", {
-            style: "currency",
-            currency: "DKK"
-        });
-    }
+        async function request(url, options = {}) {
+            const response = await fetch(url, {
+                cache: "no-store",
+                ...options,
+                headers: {
+                    "Content-Type": "application/json",
+                    ...options.headers
+                }
+            });
 
-    function showMessage(message, isError = false) {
-        const output = byId("message");
+            if (!response.ok) {
+                const errorText = await response.text();
 
-        output.textContent = message;
-        output.className = isError ? "error" : "success";
-    }
-
-    async function request(url, options = {}) {
-        const response = await fetch(url, {
-            cache: "no-store",
-            ...options,
-            headers: {
-                "Content-Type": "application/json",
-                ...options.headers
+                throw new Error(
+                    errorText || `Request failed (${response.status})`
+                );
             }
-        });
 
-        if (!response.ok) {
-            const errorText = await response.text();
+            if (response.status === 204) {
+                return null;
+            }
 
-            throw new Error(
-                errorText || `Request failed (${response.status})`
-            );
+            return response.json();
         }
 
-        if (response.status === 204) {
-            return null;
+        async function loadCart() {
+            if (isLoadingCart || isCheckingOut) {
+                return;
+            }
+
+            isLoadingCart = true;
+
+            try {
+                const cart = await request(cartUrl);
+                renderCart(cart);
+            } catch (error) {
+                showMessage(error.message, true);
+            } finally {
+                isLoadingCart = false;
+            }
         }
 
-        return response.json();
-    }
+        function renderCart(cart) {
+            const tbody = byId("cartItems");
+            tbody.innerHTML = "";
 
-    async function loadCart() {
-        if (isLoadingCart || isCheckingOut) {
-            return;
-        }
+            const items = cart.items || [];
 
-        isLoadingCart = true;
-
-        try {
-            const cart = await request(cartUrl);
-            renderCart(cart);
-        } catch (error) {
-            showMessage(error.message, true);
-        } finally {
-            isLoadingCart = false;
-        }
-    }
-
-    function renderCart(cart) {
-        const tbody = byId("cartItems");
-        tbody.innerHTML = "";
-
-        const items = cart.items || [];
-
-        if (items.length === 0) {
-            tbody.innerHTML = `
+            if (items.length === 0) {
+                tbody.innerHTML = `
                 <tr>
                     <td colspan="7" class="empty">
                         Your cart is empty. Add a product to get started.
@@ -480,30 +455,30 @@
                 </tr>
             `;
 
-            byId("originalTotal").textContent = money(0);
-            byId("savings").textContent = money(0);
-            byId("cartTotal").textContent = money(0);
-            byId("checkoutButton").disabled = true;
+                byId("originalTotal").textContent = money(0);
+                byId("savings").textContent = money(0);
+                byId("cartTotal").textContent = money(0);
+                byId("checkoutButton").disabled = true;
 
-            return;
-        }
+                return;
+            }
 
-        let originalTotal = 0;
-        let calculatedTotal = 0;
+            let originalTotal = 0;
+            let calculatedTotal = 0;
 
-        for (const item of items) {
-            const basePrice = Number(item.baseUnitPrice);
-            const finalPrice = Number(item.finalUnitPrice);
-            const quantity = Number(item.quantity);
+            for (const item of items) {
+                const basePrice = Number(item.baseUnitPrice);
+                const finalPrice = Number(item.finalUnitPrice);
+                const quantity = Number(item.quantity);
 
-            const lineTotal = finalPrice * quantity;
+                const lineTotal = finalPrice * quantity;
 
-            originalTotal += basePrice * quantity;
-            calculatedTotal += lineTotal;
+                originalTotal += basePrice * quantity;
+                calculatedTotal += lineTotal;
 
-            const row = document.createElement("tr");
+                const row = document.createElement("tr");
 
-            row.innerHTML = `
+                row.innerHTML = `
                 <td>${escapeHtml(item.productName)}</td>
 
                 <td class="numeric">
@@ -542,167 +517,168 @@
                 </td>
             `;
 
-            tbody.appendChild(row);
+                tbody.appendChild(row);
+            }
+
+            const total = Number(cart.total ?? calculatedTotal);
+            const savings = originalTotal - total;
+
+            byId("originalTotal").textContent = money(originalTotal);
+            byId("savings").textContent = money(savings);
+            byId("cartTotal").textContent = money(total);
+
+            byId("checkoutButton").disabled = isCheckingOut;
         }
 
-        const total = Number(cart.total ?? calculatedTotal);
-        const savings = originalTotal - total;
-
-        byId("originalTotal").textContent = money(originalTotal);
-        byId("savings").textContent = money(savings);
-        byId("cartTotal").textContent = money(total);
-
-        byId("checkoutButton").disabled = isCheckingOut;
-    }
-
-    function escapeHtml(value) {
-        return String(value).replace(/[&<>"']/g, character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
-    }
-
-    async function addToCart(productId) {
-        const quantity = Number(
-            byId(`quantity-${productId}`).value
-        );
-
-        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
-            showMessage(
-                "Please enter a quantity between 1 and 99.",
-                true
-            );
-            return;
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[character]);
         }
 
-        try {
-            await request(`${cartUrl}/items`, {
-                method: "POST",
-                body: JSON.stringify({
-                    productId,
-                    quantity
-                })
-            });
-
-            await loadCart();
-
-            showMessage("Product added to cart.");
-        } catch (error) {
-            showMessage(error.message, true);
-        }
-    }
-
-    async function updateQuantity(productId, quantity) {
-        quantity = Number(quantity);
-
-        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
-            showMessage(
-                "Please enter a quantity between 1 and 99.",
-                true
+        async function addToCart(productId) {
+            const quantity = Number(
+                byId(`quantity-${productId}`).value
             );
 
-            await loadCart();
-            return;
+            if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+                showMessage(
+                    "Please enter a quantity between 1 and 99.",
+                    true
+                );
+                return;
+            }
+
+            try {
+                await request(`${cartUrl}/items`, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        productId,
+                        quantity
+                    })
+                });
+
+                await loadCart();
+
+                showMessage("Product added to cart.");
+            } catch (error) {
+                showMessage(error.message, true);
+            }
         }
 
-        try {
-            await request(`${cartUrl}/items/${productId}`, {
-                method: "PUT",
-                body: JSON.stringify({ quantity })
-            });
+        async function updateQuantity(productId, quantity) {
+            quantity = Number(quantity);
 
-            await loadCart();
+            if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+                showMessage(
+                    "Please enter a quantity between 1 and 99.",
+                    true
+                );
 
-            showMessage("Cart updated.");
-        } catch (error) {
-            showMessage(error.message, true);
-        }
-    }
+                await loadCart();
+                return;
+            }
 
-    async function removeItem(productId) {
-        try {
-            await request(`${cartUrl}/items/${productId}`, {
-                method: "DELETE"
-            });
+            try {
+                await request(`${cartUrl}/items/${productId}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ quantity })
+                });
 
-            await loadCart();
+                await loadCart();
 
-            showMessage("Product removed from cart.");
-        } catch (error) {
-            showMessage(error.message, true);
-        }
-    }
-
-    async function clearCart() {
-        if (!confirm("Are you sure you want to clear your cart?")) {
-            return;
+                showMessage("Cart updated.");
+            } catch (error) {
+                showMessage(error.message, true);
+            }
         }
 
-        try {
-            await request(cartUrl, {
-                method: "DELETE"
-            });
+        async function removeItem(productId) {
+            try {
+                await request(`${cartUrl}/items/${productId}`, {
+                    method: "DELETE"
+                });
 
-            await loadCart();
+                await loadCart();
 
-            showMessage("Cart cleared.");
-        } catch (error) {
-            showMessage(error.message, true);
-        }
-    }
-
-    async function placeOrder() {
-        if (isCheckingOut) {
-            return;
+                showMessage("Product removed from cart.");
+            } catch (error) {
+                showMessage(error.message, true);
+            }
         }
 
-        if (!confirm("Are you sure you want to place this order?")) {
-            return;
+        async function clearCart() {
+            if (!confirm("Are you sure you want to clear your cart?")) {
+                return;
+            }
+
+            try {
+                await request(cartUrl, {
+                    method: "DELETE"
+                });
+
+                await loadCart();
+
+                showMessage("Cart cleared.");
+            } catch (error) {
+                showMessage(error.message, true);
+            }
         }
 
-        isCheckingOut = true;
+        async function placeOrder() {
+            if (isCheckingOut) {
+                return;
+            }
 
-        const button = byId("checkoutButton");
-        button.disabled = true;
-        button.textContent = "Processing order...";
+            if (!confirm("Are you sure you want to place this order?")) {
+                return;
+            }
 
-        try {
-            const order = await request(ordersUrl, {
-                method: "POST",
-                body: JSON.stringify({
-                    customerId: customerId
-                })
-            });
+            isCheckingOut = true;
 
-            showMessage(
-                `Order #${order.id} was successfully placed! Total: ${money(order.totalPrice)}`
-            );
+            const button = byId("checkoutButton");
+            button.disabled = true;
+            button.textContent = "Processing order...";
 
-            // Reload the cart after checkout
-            await loadCart();
+            try {
+                const order = await request(ordersUrl, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        customerId: customerId
+                    })
+                });
 
-        } catch (error) {
-            showMessage(error.message, true);
-        } finally {
-            isCheckingOut = false;
-            button.textContent = "Place order";
+                showMessage(
+                    `Order #${order.id} was successfully placed! Total: ${money(order.totalPrice)}`
+                );
 
-            await loadCart();
+                // Reload the cart after checkout
+                await loadCart();
+
+            } catch (error) {
+                showMessage(error.message, true);
+            } finally {
+                isCheckingOut = false;
+                button.textContent = "Place order";
+
+                await loadCart();
+            }
         }
-    }
 
-    // Load cart when the website opens
-    loadCart();
+        // Load cart when the website opens
+        loadCart();
 
-    // Automatically update the cart every 3 seconds
-    setInterval(() => {
-        if (!document.hidden) {
-            loadCart();
-        }
-    }, 3000);
-</script>
+        // Automatically update the cart every 3 seconds
+        setInterval(() => {
+            if (!document.hidden) {
+                loadCart();
+            }
+        }, 3000);
+    </script>
 </body>
+
 </html>
