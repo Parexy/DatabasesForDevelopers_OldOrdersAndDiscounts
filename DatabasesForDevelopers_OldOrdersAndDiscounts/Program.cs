@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using DatabasesForDevelopers_OldOrdersAndDiscounts.Data;
+using DatabasesForDevelopers_OldOrdersAndDiscounts.Services;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,8 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
         builder.Configuration.GetConnectionString("Redis")!
     );
 });
+
+builder.Services.AddScoped<ShoppingCartService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
