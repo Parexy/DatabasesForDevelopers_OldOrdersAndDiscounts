@@ -169,12 +169,13 @@ public class ShoppingCartService
     }
 
     // Retrieve cart with current prices
-    public async Task<List<CartItem>> GetCartDetailsAsync(
+
+    public async Task<List<OrderItem>> GetCartDetailsAsync(
         int customerId)
     {
         var cart = await GetCartAsync(customerId);
 
-        var result = new List<CartItem>();
+        var result = new List<OrderItem>();
 
         foreach (var item in cart)
         {
@@ -185,31 +186,19 @@ public class ShoppingCartService
             if (pricing == null)
                 continue;
 
-            result.Add(new CartItem
+            result.Add(new OrderItem
             {
                 ProductId = pricing.ProductId,
-                Name = pricing.Name,
+                ProductName = pricing.Name,
                 Quantity = item.Value,
-                BasePrice = pricing.BasePrice,
+                BaseUnitPrice = pricing.BasePrice,
                 DiscountPercentage = pricing.DiscountPercentage,
-                EffectivePrice = pricing.EffectivePrice,
-                LineTotal = pricing.EffectivePrice * item.Value,
+                FinalUnitPrice = pricing.EffectivePrice,
                 PricingVersion = pricing.PricingVersion
             });
         }
 
         return result;
     }
-}
 
-public class CartItem
-{
-    public int ProductId { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public int Quantity { get; set; }
-    public decimal BasePrice { get; set; }
-    public decimal DiscountPercentage { get; set; }
-    public decimal EffectivePrice { get; set; }
-    public decimal LineTotal { get; set; }
-    public int PricingVersion { get; set; }
 }
