@@ -14,7 +14,8 @@ namespace DatabasesForDevelopers.Tests.Redis;
 [Collection("Cache consistency")]
 public class CacheConsistencyTests(
     PostgresFixture postgres,
-    RedisFixture redis)
+    RedisFixture redis,
+    ITestOutputHelper output)
 {
     [Theory]
     [InlineData(PricingCacheStrategy.TtlOnly)]
@@ -137,5 +138,14 @@ public class CacheConsistencyTests(
         // Verify that checkout cleared the cart.
         Assert.Empty(await cartService.GetCartAsync(
             customerId));
+
+        output.WriteLine($"Strategy: {strategy}");
+        output.WriteLine($"Original price: {oldPricing.EffectivePrice}");
+        output.WriteLine($"Updated pricing version: {version}");
+        output.WriteLine($"Delayed write accepted: {accepted}");
+        output.WriteLine($"Cached price after delayed write: {cached?.EffectivePrice.ToString() ?? "Empty"}");
+        output.WriteLine($"Shopping cart price: {cartItem.FinalUnitPrice}");
+        output.WriteLine($"Checkout price: {order.TotalPrice}");
+        output.WriteLine($"Checkout pricing version: {orderItem.PricingVersion}");
     }
 }
