@@ -47,12 +47,12 @@ public class DiscountsController : ControllerBase
         [FromBody] CreateDiscountRequest request)
     {
         if (request.Percentage <= 0 || request.Percentage > 100)
-            return BadRequest("Discount percentage must be between 0 and 100.");
+            return BadRequest("Discount percentage must be greater than 0 and at most 100.");
 
         if (request.EndsAt <= request.StartsAt)
             return BadRequest("End date must be after start date.");
 
-        int discountId = await _discountService.CreateDiscountAsync(
+        int pricingVersion = await _discountService.CreateDiscountAsync(
             productId,
             request.Percentage,
             request.StartsAt,
@@ -60,14 +60,11 @@ public class DiscountsController : ControllerBase
             request.RequiresStudent,
             request.WeekendOnly);
 
-        var discount = await _discountService.GetDiscountAsync(
-            productId,
-            discountId);
-
-        return CreatedAtAction(
-            nameof(GetDiscount),
-            new { productId, discountId },
-            discount);
+        return StatusCode(201, new
+        {
+            ProductId = productId,
+            PricingVersion = pricingVersion
+        });
     }
 
     // PUT: api/products/{productId}/discounts/{discountId}
