@@ -1,74 +1,35 @@
-using System.Text.Json;
 using StackExchange.Redis;
-using DatabasesForDevelopers_OldOrdersAndDiscounts.Data;
 using DatabasesForDevelopers_OldOrdersAndDiscounts.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace DatabasesForDevelopers_OldOrdersAndDiscounts.Services;
 
 public class ShoppingCartService
 {
-    private readonly ShopDbContext _context;
+    private readonly DiscountService _discountService;
     private readonly IDatabase _redis;
 
     private static readonly TimeSpan CartExpiration =
         TimeSpan.FromDays(1);
 
     public ShoppingCartService(
-        ShopDbContext context,
+        DiscountService discountService,
         IConnectionMultiplexer redis)
     {
-        _context = context;
+        _discountService = discountService;
         _redis = redis.GetDatabase();
     }
 
-    // Get product pricing from Cache or database
-    public async Task<ProductPricing?> GetPricingAsync(
+    // Get pricing through DiscountService
+    public Task<ProductPricing?> GetPricingAsync(
         int productId,
         int customerId)
     {
-        var customer = await _context.Customers
-            .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == customerId);
-
-        if (customer == null)
-            return null;
-
-        string key = $"pricing:{productId}:{customer.IsStudent}";
-
-        // Check Redis first
-        RedisValue cached = await _redis.StringGetAsync(key);
-
-        if (cached.HasValue)
-        {
-            return JsonSerializer.Deserialize<ProductPricing>(
-                cached.ToString());
-        }
-
-        // Cache miss, get from database
-        var pricing = await _context.GetCustomerPricingAsync(
+        return _discountService.GetCustomerPricingAsync(
             productId,
             customerId);
-
-        if (pricing == null)
-            return null;
-
-        var expiration = pricing.ValidUntil - DateTime.UtcNow;
-
-        if (expiration > TimeSpan.Zero)
-        {
-            string json = JsonSerializer.Serialize(pricing);
-
-            await _redis.StringSetAsync(
-                key,
-                json,
-                expiration);
-        }
-
-        return pricing;
     }
 
-    // Add a product to cart
+    // Add a product to the shopping cart
     public async Task<bool> AddToCartAsync(
         int customerId,
         int productId,
@@ -77,23 +38,21 @@ public class ShoppingCartService
         if (quantity <= 0)
             return false;
 
-        // Verify
-        var pricing = await GetPricingAsync(
-            productId,
-            customerId);
+        // Check that the product has valid pricing for this customer
+        var pricing = await GetPricingAsync(productId, customerId);
 
         if (pricing == null)
             return false;
 
         string cartKey = $"cart:{customerId}";
 
-        // Increment existing quantity or add new product
+        // Increment the product quantity in Redis
         await _redis.HashIncrementAsync(
             cartKey,
             productId.ToString(),
             quantity);
 
-        // Refresh cart expiration
+        // Keep the cart for one day
         await _redis.KeyExpireAsync(
             cartKey,
             CartExpiration);
@@ -101,7 +60,7 @@ public class ShoppingCartService
         return true;
     }
 
-    // Get all products in a cart
+    // Get all product quantities from the shopping cart
     public async Task<Dictionary<int, int>> GetCartAsync(
         int customerId)
     {
@@ -120,7 +79,7 @@ public class ShoppingCartService
         return cart;
     }
 
-    // Change the quantity of a product
+    // Update the quantity of a product in the cart
     public async Task<bool> UpdateQuantityAsync(
         int customerId,
         int productId,
@@ -150,7 +109,7 @@ public class ShoppingCartService
         return true;
     }
 
-    // Remove a product from the cart
+    // Remove a product from the shopping cart
     public async Task<bool> RemoveFromCartAsync(
         int customerId,
         int productId)
@@ -162,14 +121,13 @@ public class ShoppingCartService
             productId.ToString());
     }
 
-    // Empty the entire shopping cart
+    // Remove the entire shopping cart
     public async Task ClearCartAsync(int customerId)
     {
         await _redis.KeyDeleteAsync($"cart:{customerId}");
     }
 
-    // Retrieve cart with current prices
-
+    // Get shopping cart products with their current prices and discounts
     public async Task<List<OrderItem>> GetCartDetailsAsync(
         int customerId)
     {
@@ -191,6 +149,7 @@ public class ShoppingCartService
                 ProductId = pricing.ProductId,
                 ProductName = pricing.Name,
                 Quantity = item.Value,
+
                 BaseUnitPrice = pricing.BasePrice,
                 DiscountPercentage = pricing.DiscountPercentage,
                 FinalUnitPrice = pricing.EffectivePrice,
@@ -200,5 +159,4 @@ public class ShoppingCartService
 
         return result;
     }
-
 }
