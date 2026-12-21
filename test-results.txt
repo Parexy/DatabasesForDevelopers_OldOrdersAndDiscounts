@@ -1,0 +1,113 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  DatabasesForDevelopers_OldOrdersAndDiscounts -> C:\Users\Parexy\Desktop\DatabasesForDevelopers_OldOrdersAndDiscounts\DatabasesForDevelopers_OldOrdersAndDiscounts\bin\Debug\net10.0\DatabasesForDevelopers_OldOrdersAndDiscounts.dll
+  DatabasesForDevelopers.Tests -> C:\Users\Parexy\Desktop\DatabasesForDevelopers_OldOrdersAndDiscounts\DatabasesForDevelopers.Tests\bin\Debug\net10.0\DatabasesForDevelopers.Tests.dll
+Test run for C:\Users\Parexy\Desktop\DatabasesForDevelopers_OldOrdersAndDiscounts\DatabasesForDevelopers.Tests\bin\Debug\net10.0\DatabasesForDevelopers.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+C:\Users\Parexy\Desktop\DatabasesForDevelopers_OldOrdersAndDiscounts\DatabasesForDevelopers.Tests\bin\Debug\net10.0\DatabasesForDevelopers.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 10.0.16)
+[xUnit.net 00:00:00.12]   Discovering: DatabasesForDevelopers.Tests
+[xUnit.net 00:00:00.28]   Discovered:  DatabasesForDevelopers.Tests
+[xUnit.net 00:00:00.41]   Starting:    DatabasesForDevelopers.Tests
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.CheckoutTests.CheckoutStoresCorrectDiscountAndPreservesHistoricalPrices [628 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.CheckoutTests.InvalidCheckoutLeavesNoPartialOrder(scenario: "empty-order") [38 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.CheckoutTests.InvalidCheckoutLeavesNoPartialOrder(scenario: "negative-quantity") [9 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.CheckoutTests.InvalidCheckoutLeavesNoPartialOrder(scenario: "mismatched-arrays") [8 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.CheckoutTests.InvalidCheckoutLeavesNoPartialOrder(scenario: "missing-customer") [6 ms]
+  Passed DatabasesForDevelopers.Tests.Redis.CacheConsistencyTests.DelayedRefreshAndCheckout(strategy: VersionCheck) [318 ms]
+  Standard Output Messages:
+ Strategy: VersionCheck
+ Original price: 100,00
+ Updated pricing version: 2
+ Delayed write accepted: False
+ Cached price after delayed write: Empty
+ Shopping cart price: 150,00
+ Checkout price: 150,00
+ Checkout pricing version: 2
+
+
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.CheckoutTests.InvalidCheckoutLeavesNoPartialOrder(scenario: "missing-product") [6 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.CheckoutTests.FailureAfterOrderInsertRollsBackEntireCheckout [8 ms]
+  Passed DatabasesForDevelopers.Tests.Redis.CacheConsistencyTests.DelayedRefreshAndCheckout(strategy: TtlOnly) [18 ms]
+  Standard Output Messages:
+ Strategy: TtlOnly
+ Original price: 100,00
+ Updated pricing version: 2
+ Delayed write accepted: True
+ Cached price after delayed write: 100,00
+ Shopping cart price: 100,00
+ Checkout price: 150,00
+ Checkout pricing version: 2
+
+
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.PricingTests.HighestEligibleDiscountWins(student: True, weekend: True, discount: 25, price: 375) [10 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.PricingTests.HighestEligibleDiscountWins(student: True, weekend: False, discount: 25, price: 375) [6 ms]
+  Passed DatabasesForDevelopers.Tests.Redis.CacheConsistencyTests.DelayedRefreshAndCheckout(strategy: Invalidation) [16 ms]
+  Standard Output Messages:
+ Strategy: Invalidation
+ Original price: 100,00
+ Updated pricing version: 2
+ Delayed write accepted: True
+ Cached price after delayed write: 100,00
+ Shopping cart price: 100,00
+ Checkout price: 150,00
+ Checkout pricing version: 2
+
+
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.PricingTests.HighestEligibleDiscountWins(student: False, weekend: False, discount: 10, price: 450) [5 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.PricingTests.HighestEligibleDiscountWins(student: False, weekend: True, discount: 20, price: 400) [5 ms]
+  Passed DatabasesForDevelopers.Tests.Redis.CacheEdgeCaseTests.PriceUpdateInvalidatesBothCustomerCategories(strategy: Invalidation) [11 ms]
+  Standard Output Messages:
+ Invalidation: regular and student cache entries invalidated after price update to version 3.
+
+
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.PricingTests.WeekendBoundaryUsesDanishLocalTime [6 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.PricingTests.CustomerEligibilityComesFromCustomersTable [7 ms]
+  Passed DatabasesForDevelopers.Tests.Redis.CacheEdgeCaseTests.PriceUpdateInvalidatesBothCustomerCategories(strategy: VersionCheck) [14 ms]
+  Standard Output Messages:
+ VersionCheck: regular and student cache entries invalidated after price update to version 3.
+
+
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.PricingTests.DiscountStartAndExpiryChangePriceWithoutChangingVersion [6 ms]
+  Passed DatabasesForDevelopers.Tests.Redis.CacheEdgeCaseTests.ExpiredPricingSnapshotIsRejected [7 ms]
+  Standard Output Messages:
+ Expired snapshot price=75,00, current price=100,00, same version=2; expired write rejected.
+
+
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.DiscountTests.InvalidBasePriceIsRejected [8 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.DiscountTests.InvalidDiscountRollsBackVersionIncrement [7 ms]
+  Passed DatabasesForDevelopers.Tests.Redis.CacheEdgeCaseTests.FailedDatabaseUpdateDoesNotChangeRedis [13 ms]
+  Standard Output Messages:
+ PostgreSQL rejected invalid price (SQLSTATE 23514); Redis payload and version 1 remained unchanged.
+
+
+  Passed DatabasesForDevelopers.Tests.Redis.CacheEdgeCaseTests.ConcurrentCacheWritesRetainHighestVersion [16 ms]
+  Standard Output Messages:
+ Concurrent writes: version 2 accepted=True, version 3 accepted=True, final version=3, price=200,00
+
+
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.DiscountTests.UpdateAndDeleteDiscountIncrementVersion [18 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.ConcurrencyTests.ConcurrentPriceUpdatesDoNotLoseVersionIncrements [19 ms]
+  Passed DatabasesForDevelopers.Tests.PostgreSQL.ConcurrencyTests.CheckoutWaitsForPriceUpdateThenUsesCommittedPrice [21 ms]
+  Passed DatabasesForDevelopers.Tests.Redis.CacheEdgeCaseTests.TtlOnlyEventuallyRefreshesStalePrice [30 s]
+  Standard Output Messages:
+ Before expiry: price=100,00, version=1, TTL=30,00s
+ After expiry (30,07s): price=150,00, version=2
+
+
+  Passed DatabasesForDevelopers.Tests.Redis.CacheEdgeCaseTests.OutdatedInvalidationPreservesNewerCacheEntry [14 ms]
+  Standard Output Messages:
+ Late version 2 and duplicate version 3 invalidations preserved the version 3 cache entry.
+
+
+[xUnit.net 00:00:37.98]   Finished:    DatabasesForDevelopers.Tests (ID = '89f897b6e6e9918f2cc1aa3f18baca45c0b05d867d56866bcfa63ede25bcf7bd')
+  Passed DatabasesForDevelopers.Tests.Redis.CacheEdgeCaseTests.VersionMarkerSurvivesPriceExpiration [2 s]
+  Standard Output Messages:
+ Price key expired; version marker 2 remains without TTL; version 1 rejected.
+
+
+
+Test Run Successful.
+Total tests: 30
+     Passed: 30
+ Total time: 38,3199 Seconds
