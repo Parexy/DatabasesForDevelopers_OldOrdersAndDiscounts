@@ -1,6 +1,6 @@
 # PostgreSQL and Redis integration tests
 
-The tests use Testcontainers to start temporary PostgreSQL 17 and Redis 7 containers. They apply the application's EF Core migrations automatically and create their own test data. The development database and running application are not required.
+We use Testcontainers to test the application against PostgreSQL 17 and Redis 7. The tests start their own containers, apply the EF Core migrations and create their own test data. This means we can run the tests independently of the development database and the running application.
 
 ## Run
 
@@ -10,7 +10,7 @@ Install the .NET 10 SDK and start Docker Desktop with Linux containers. Run the 
 dotnet test ./DatabasesForDevelopers.Tests/DatabasesForDevelopers.Tests.csproj
 ```
 
-The test project is already included in the solution. Testcontainers uses automatically assigned ports and removes the containers after the test collections complete. There is no need to start Docker Compose or apply the migrations manually.
+The test project is included in the solution. Testcontainers assigns the ports and removes the containers when the test collections finish. Docker Compose and manual database migrations are therefore unnecessary.
 
 To run just the delayed refresh experiment, use the following command.
 
@@ -35,8 +35,8 @@ dotnet test ./DatabasesForDevelopers.Tests/DatabasesForDevelopers.Tests.csproj -
 - Version markers surviving price expiration, invalidation of both customer categories and outdated invalidations.
 - Concurrent cache writes retaining the highest version and failed PostgreSQL updates leaving Redis unchanged.
 
-The cache consistency tests invoke the actual orders controller and use PostgreSQL to calculate checkout prices. They do not start an HTTP server or test authentication or payment processing.
+For the cache consistency tests, we create an order through the orders controller and let PostgreSQL calculate the price. The tests call the controller directly. HTTP requests, authentication and payment processing are outside the scope of these tests.
 
 ## Results
 
-All 30 tests passed in the [recorded run](../test-results.txt). See the [test report](../TEST_RESULTS.md) for the order of operations, comparison of the caching strategies and experimental results.
+All 30 tests passed when we ran the [full test suite](../test-results.txt). The [test report](../TEST_RESULTS.md) contains our comparison of the three cache strategies and the results from the other consistency tests.

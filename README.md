@@ -1,20 +1,24 @@
 # DatabasesForDevelopers_OldOrdersAndDiscounts
 
-A small shop application built with ASP.NET Core, PostgreSQL and Redis. PostgreSQL handles product prices, discounts and historical orders, while Redis is used for shopping carts and cached product pricing. Only the highest eligible discount is applied to each product.
+For this project, we developed a small shop application using ASP.NET Core, PostgreSQL and Redis. PostgreSQL stores products, discounts, customers and orders. Redis is used for shopping carts and caching product prices.
 
-## Which price should checkout use?
+A product can have multiple discounts, but only the highest discount the customer is eligible for is applied. The price and discount used at checkout are saved on the order so that changes to a product afterwards do not affect earlier orders.
 
-**Checkout should use the current price and eligible discount from PostgreSQL.** In the [delayed refresh experiment](TEST_RESULTS.md), the price changed from 100 to 150 while a background job still held the old price. With expiry alone or invalidation, the cart showed 100 and checkout stored 150. With version checks, both showed 150.
+## An old price in a new cache entry
 
-The difference comes down to what Redis remembers after an update.
+We wanted to investigate what happens when a background job reads a product price before it is updated and writes the old price to Redis after the update has taken place. We implemented three cache strategies and tested them using the same order of operations.
 
-| Strategy | Benefit | Trade-off |
+| Strategy | Advantage | Disadvantage |
 | --- | --- | --- |
-| `TtlOnly` | Each entry expires automatically. | A late write gives the old price another 30 seconds. Repeated writes can extend the problem. |
-| `Invalidation` | Updating the price removes both the regular and student entries immediately. | Deleting the entries cannot stop a job that already read the old price from putting it back. |
-| `VersionCheck` | Redis keeps the latest known product version even after the price expires, so it can reject older writes. | Each product needs a version key without a TTL. Conditional Redis transactions add work and may need retries. |
+| `TtlOnly` | Simple to implement, and cached prices expire automatically. | A delayed write can put the old price back in Redis with a new TTL of 30 seconds. |
+| `Invalidation` | The cached prices for regular and student customers are removed after the price is updated. | A background job that already read the old price can recreate the deleted cache entry. |
+| `VersionCheck` | A write is rejected if its pricing version is lower than the latest version known by Redis. | It requires a separate version key without a TTL and conditional transactions, which may have to be retried. |
 
-The shop uses `VersionCheck` by default. Redis can only reject an older version once it knows about the newer one. If the PostgreSQL update succeeds but the Redis invalidation fails, or if Redis loses the version marker through eviction or a restart without durable storage, stale writes may still be accepted. Checkout therefore passes product IDs and quantities to PostgreSQL and saves the calculated prices on the order. Later price changes leave completed orders unchanged.
+We changed a product's price from 100 to 150 in the [test](TEST_RESULTS.md). With TTL and invalidation, the cart still showed 100 after the delayed write. With version checking, the old write was rejected and the cart showed 150. In all three cases, checkout used 150.
+
+We chose to use version checking as the default strategy because it prevents an old price from being written back once Redis knows about the newer version. There is still a risk of stale data if the database update succeeds but the Redis invalidation fails, or if Redis loses the version key through eviction or a restart without durable storage.
+
+For this reason, checkout uses PostgreSQL to calculate the current price and eligible discount. Only the product IDs and quantities are passed from the cart to PostgreSQL for pricing.
 
 ## Requirements
 
@@ -59,7 +63,7 @@ The migrations create the database tables, pricing view and PostgreSQL functions
 
 ## 4. Add example data
 
-The current shop page uses product IDs 1–5 and customer ID 1. The migrations do not insert those records automatically. Run this step once on a fresh development database to make the shopping cart usable.
+The shop page currently uses product IDs 1–5 and customer ID 1. These are added manually when setting up a new development database.
 
 ```powershell
 docker compose exec postgres psql -U shop -d shop
@@ -93,7 +97,7 @@ COMMIT;
 \q
 ```
 
-The keyboard now has a general discount of 10%, a weekend discount of 20% and a student discount of 25%. A student receives 25%, not all three discounts combined. The example discounts expire after 30 days.
+The keyboard now has a general discount of 10%, a weekend discount of 20% and a student discount of 25%. A student receives a discount of 25% because only the highest eligible discount is applied. The example discounts expire after 30 days.
 
 ## 5. Start the application
 
@@ -115,4 +119,4 @@ dotnet test ./DatabasesForDevelopers.Tests/DatabasesForDevelopers.Tests.csproj
 
 The integration tests use Testcontainers to start isolated PostgreSQL 17 and Redis 7 containers and apply the database migrations. Docker Desktop must be running.
 
-All 30 tests passed in the [recorded run](test-results.txt). The [test report](TEST_RESULTS.md) explains the results and shows how to reproduce the experiment.
+We ran all 30 integration tests, and all of them passed. The [console output](test-results.txt) contains the results, and the [test report](TEST_RESULTS.md) goes through the experiments and our findings.
