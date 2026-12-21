@@ -2,6 +2,20 @@
 
 A small shop application built with ASP.NET Core, PostgreSQL and Redis. PostgreSQL handles product prices, discounts and historical orders, while Redis is used for shopping carts and cached product pricing. Only the highest eligible discount is applied to each product.
 
+## Which price should checkout use?
+
+**Checkout should use the current price and eligible discount from PostgreSQL.** In the [delayed refresh experiment](TEST_RESULTS.md), the price changed from 100 to 150 while a background job still held the old price. With expiry alone or invalidation, the cart showed 100 and checkout stored 150. With version checks, both showed 150.
+
+The difference comes down to what Redis remembers after an update.
+
+| Strategy | Benefit | Trade-off |
+| --- | --- | --- |
+| `TtlOnly` | Each entry expires automatically. | A late write gives the old price another 30 seconds. Repeated writes can extend the problem. |
+| `Invalidation` | Updating the price removes both the regular and student entries immediately. | Deleting the entries cannot stop a job that already read the old price from putting it back. |
+| `VersionCheck` | Redis keeps the latest known product version even after the price expires, so it can reject older writes. | Each product needs a persistent version key. Conditional Redis transactions add work and may need retries. |
+
+The shop uses `VersionCheck` by default. Redis can only reject an older version once it knows about the newer one. Checkout therefore passes product IDs and quantities to PostgreSQL and saves the calculated prices on the order. Later price changes leave completed orders unchanged.
+
 ## Requirements
 
 - .NET 10 SDK
@@ -91,7 +105,7 @@ docker compose up -d --build api
 - Shop: http://localhost:5108/
 - Swagger: http://localhost:5108/swagger/index.html
 
-The shopping cart is available through the shop page and Swagger. Order creation through the API is currently not connected to the PostgreSQL checkout function and returns HTTP 501.
+Use the shop page or Swagger to add items to the cart. `POST /api/Orders` creates an order from the customer’s cart and clears the cart after a successful checkout.
 
 ## 6. Run the tests
 
@@ -99,4 +113,6 @@ The shopping cart is available through the shop page and Swagger. Order creation
 dotnet test ./DatabasesForDevelopers.Tests/DatabasesForDevelopers.Tests.csproj
 ```
 
-The integration tests use Testcontainers to start a separate PostgreSQL 17 database and apply the migrations automatically. They test discount eligibility, pricing versions, checkout, historical prices and concurrency. Docker Desktop must be running, but the development containers do not need to be running for the tests.
+The integration tests use Testcontainers to start isolated PostgreSQL 17 and Redis 7 containers and apply the database migrations. Docker Desktop must be running.
+
+All 30 tests passed in the [recorded run](test-results.txt). The [test report](TEST_RESULTS.md) explains the results and shows how to reproduce the experiment.
