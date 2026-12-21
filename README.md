@@ -12,9 +12,9 @@ The difference comes down to what Redis remembers after an update.
 | --- | --- | --- |
 | `TtlOnly` | Each entry expires automatically. | A late write gives the old price another 30 seconds. Repeated writes can extend the problem. |
 | `Invalidation` | Updating the price removes both the regular and student entries immediately. | Deleting the entries cannot stop a job that already read the old price from putting it back. |
-| `VersionCheck` | Redis keeps the latest known product version even after the price expires, so it can reject older writes. | Each product needs a persistent version key. Conditional Redis transactions add work and may need retries. |
+| `VersionCheck` | Redis keeps the latest known product version even after the price expires, so it can reject older writes. | Each product needs a version key without a TTL. Conditional Redis transactions add work and may need retries. |
 
-The shop uses `VersionCheck` by default. Redis can only reject an older version once it knows about the newer one. Checkout therefore passes product IDs and quantities to PostgreSQL and saves the calculated prices on the order. Later price changes leave completed orders unchanged.
+The shop uses `VersionCheck` by default. Redis can only reject an older version once it knows about the newer one. If the PostgreSQL update succeeds but the Redis invalidation fails, or if Redis loses the version marker through eviction or a restart without durable storage, stale writes may still be accepted. Checkout therefore passes product IDs and quantities to PostgreSQL and saves the calculated prices on the order. Later price changes leave completed orders unchanged.
 
 ## Requirements
 
